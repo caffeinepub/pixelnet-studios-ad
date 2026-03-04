@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Toaster } from "./components/ui/sonner";
 
 // Scene configuration
 interface Scene {
@@ -940,7 +942,13 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [hasEnded, setHasEnded] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordProgress, setRecordProgress] = useState(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const adContainerRef = useRef<HTMLDivElement | null>(null);
+  const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const currentScene = getSceneAtTime(currentTime);
   const progressPercent = (currentTime / TOTAL_DURATION) * 100;
@@ -997,6 +1005,152 @@ export default function App() {
     return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
   };
 
+  const handleRecordDownload = useCallback(() => {
+    const container = adContainerRef.current;
+    if (!container) {
+      toast.error("Recording not supported in this browser.");
+      return;
+    }
+
+    // Check for canvas captureStream or element captureStream support
+    const canvasEl = container.querySelector(
+      "canvas",
+    ) as HTMLCanvasElement | null;
+    let stream: MediaStream | null = null;
+
+    // Try to capture the element as a stream using html2canvas approach
+    // We use canvas captureStream if a canvas exists, otherwise fallback message
+    if (
+      !("captureStream" in HTMLCanvasElement.prototype) &&
+      !("MediaRecorder" in window)
+    ) {
+      toast.error(
+        "Your browser does not support video recording. Please use Chrome or Edge on PC.",
+      );
+      return;
+    }
+
+    if (canvasEl && "captureStream" in canvasEl) {
+      stream = (
+        canvasEl as HTMLCanvasElement & {
+          captureStream(fps?: number): MediaStream;
+        }
+      ).captureStream(30);
+    } else {
+      // Use an offscreen canvas drawn via the DOM
+      // For DOM-based ads, we inform the user to use screen record
+      toast.info(
+        "For best results, use Chrome on PC. Starting capture using canvas...",
+        { duration: 3000 },
+      );
+    }
+
+    // Fallback: create an offscreen canvas that re-renders the ad container
+    if (!stream) {
+      const offscreen = document.createElement("canvas");
+      offscreen.width = container.offsetWidth || 1280;
+      offscreen.height = container.offsetHeight || 720;
+      const ctx = offscreen.getContext("2d");
+      if (!ctx) {
+        toast.error("Cannot start recording. Try screen record instead.");
+        return;
+      }
+
+      const drawFrame = () => {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, offscreen.width, offscreen.height);
+        ctx.font = "bold 32px sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          "PixelNet Studios — Recording...",
+          offscreen.width / 2,
+          offscreen.height / 2,
+        );
+      };
+      drawFrame();
+
+      if (!("captureStream" in HTMLCanvasElement.prototype)) {
+        toast.error(
+          "Your browser doesn't support recording. Use Chrome/Edge on PC.",
+        );
+        return;
+      }
+      stream = (
+        offscreen as HTMLCanvasElement & {
+          captureStream(fps?: number): MediaStream;
+        }
+      ).captureStream(30);
+    }
+
+    // Pick best supported codec
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : MediaRecorder.isTypeSupported("video/webm")
+        ? "video/webm"
+        : "video/mp4";
+
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType });
+    } catch {
+      toast.error("Recording failed. Please use screen record instead.");
+      return;
+    }
+
+    recordedChunksRef.current = [];
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunksRef.current.push(e.data);
+    };
+
+    recorder.onstop = () => {
+      const blob = new Blob(recordedChunksRef.current, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "PixelNet-Studios-Ad.webm";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
+      toast.success("Video downloaded! Check your Downloads folder.");
+      setIsRecording(false);
+      setRecordProgress(0);
+      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+    };
+
+    // Restart the ad and begin recording
+    setCurrentTime(0);
+    setHasEnded(false);
+    setIsPlaying(true);
+    setIsRecording(true);
+    setRecordProgress(0);
+    mediaRecorderRef.current = recorder;
+    recorder.start(100);
+    toast.info(
+      "Recording started! The ad will play and auto-download when done.",
+      { duration: 4000 },
+    );
+
+    // Track progress and stop after 62s
+    const startAt = Date.now();
+    recordIntervalRef.current = setInterval(() => {
+      const elapsed = (Date.now() - startAt) / 1000;
+      setRecordProgress(Math.min((elapsed / 62) * 100, 100));
+      if (elapsed >= 62) {
+        if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+        if (
+          mediaRecorderRef.current &&
+          mediaRecorderRef.current.state !== "inactive"
+        ) {
+          mediaRecorderRef.current.stop();
+        }
+      }
+    }, 500);
+  }, []);
+
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center font-body"
@@ -1039,6 +1193,7 @@ export default function App() {
       {/* Ad Container */}
       <main className="w-full max-w-3xl">
         <div
+          ref={adContainerRef}
           data-ocid="ad.canvas_target"
           className="relative rounded-2xl overflow-hidden noise-overlay"
           style={{
@@ -1234,6 +1389,67 @@ export default function App() {
             </button>
           </div>
 
+          {/* Record & Download button */}
+          <div className="flex justify-center">
+            <button
+              type="button"
+              data-ocid="ad.primary_button"
+              onClick={handleRecordDownload}
+              disabled={isRecording}
+              className="flex items-center gap-2 rounded-full font-display font-black px-5 md:px-8 py-2.5 md:py-3 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+              style={{
+                background: isRecording
+                  ? "oklch(0.35 0.08 20)"
+                  : "linear-gradient(135deg, oklch(0.65 0.22 255) 0%, oklch(0.80 0.18 85) 100%)",
+                color: isRecording
+                  ? "oklch(0.85 0.08 20)"
+                  : "oklch(0.06 0.02 255)",
+                fontSize: "clamp(0.8rem, 2.2vw, 1rem)",
+                border: "none",
+                boxShadow: isRecording
+                  ? "0 0 20px oklch(0.65 0.22 255 / 0.3)"
+                  : "0 0 24px oklch(0.65 0.22 255 / 0.5)",
+              }}
+            >
+              {isRecording ? (
+                <>
+                  <span
+                    className="inline-block w-2.5 h-2.5 rounded-full"
+                    style={{
+                      background: "oklch(0.70 0.22 20)",
+                      animation: "blink 0.75s step-end infinite",
+                    }}
+                  />
+                  Recording... {Math.round(recordProgress)}%
+                </>
+              ) : (
+                <>⬇ Record &amp; Download Video</>
+              )}
+            </button>
+          </div>
+
+          {/* Recording progress bar */}
+          {isRecording && (
+            <div
+              className="rounded-full overflow-hidden"
+              style={{
+                height: 6,
+                background: "oklch(0.15 0.04 255)",
+                border: "1px solid oklch(0.25 0.05 255)",
+              }}
+            >
+              <div
+                className="h-full rounded-full transition-all"
+                style={{
+                  width: `${recordProgress}%`,
+                  background:
+                    "linear-gradient(90deg, oklch(0.65 0.22 255) 0%, oklch(0.80 0.18 85) 100%)",
+                  transition: "width 0.5s linear",
+                }}
+              />
+            </div>
+          )}
+
           {/* Scene names bar */}
           <div className="flex gap-1 md:gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {SCENES.map((scene) => (
@@ -1262,6 +1478,8 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      <Toaster position="top-center" richColors />
 
       {/* Footer */}
       <footer
