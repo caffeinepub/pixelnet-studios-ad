@@ -1,0 +1,289 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fonts ─────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Mona Sans";
+  src: url("/assets/fonts/MonaSans-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("/assets/fonts/CabinetGrotesk-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+
+    /* PixelNet Studios — deep navy + electric blue + gold */
+    --background: 0.10 0.02 250;
+    --foreground: 0.96 0.01 240;
+
+    --card: 0.13 0.03 250;
+    --card-foreground: 0.96 0.01 240;
+
+    --popover: 0.13 0.03 250;
+    --popover-foreground: 0.96 0.01 240;
+
+    /* Electric blue primary */
+    --primary: 0.65 0.22 255;
+    --primary-foreground: 0.05 0.01 250;
+
+    /* Gold accent */
+    --secondary: 0.80 0.18 85;
+    --secondary-foreground: 0.10 0.02 250;
+
+    --muted: 0.18 0.03 250;
+    --muted-foreground: 0.60 0.04 250;
+
+    --accent: 0.80 0.18 85;
+    --accent-foreground: 0.05 0.01 250;
+
+    --destructive: 0.65 0.26 28;
+    --destructive-foreground: 0.96 0.01 240;
+
+    --border: 0.25 0.04 250;
+    --input: 0.22 0.04 250;
+    --ring: 0.65 0.22 255;
+
+    --chart-1: 0.65 0.22 255;
+    --chart-2: 0.80 0.18 85;
+    --chart-3: 0.70 0.20 160;
+    --chart-4: 0.65 0.26 28;
+    --chart-5: 0.75 0.15 300;
+
+    --sidebar: 0.08 0.02 250;
+    --sidebar-foreground: 0.96 0.01 240;
+    --sidebar-primary: 0.65 0.22 255;
+    --sidebar-primary-foreground: 0.05 0.01 250;
+    --sidebar-accent: 0.18 0.03 250;
+    --sidebar-accent-foreground: 0.96 0.01 240;
+    --sidebar-border: 0.25 0.04 250;
+    --sidebar-ring: 0.65 0.22 255;
+
+    /* Brand custom tokens */
+    --electric-blue: 0.65 0.22 255;
+    --deep-navy: 0.08 0.04 255;
+    --gold: 0.80 0.18 85;
+    --gold-bright: 0.88 0.20 88;
+    --neon-glow: 0.70 0.25 255;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Mona Sans", "Cabinet Grotesk", system-ui, sans-serif;
+  }
+}
+
+/* ── Ad Animations ──────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px oklch(0.65 0.22 255 / 0.8)) drop-shadow(0 0 30px oklch(0.65 0.22 255 / 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 24px oklch(0.65 0.22 255 / 1)) drop-shadow(0 0 60px oklch(0.65 0.22 255 / 0.6));
+  }
+}
+
+@keyframes ctaPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 20px oklch(0.80 0.18 85 / 0.5); }
+  50% { transform: scale(1.04); box-shadow: 0 0 40px oklch(0.80 0.18 85 / 0.9); }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes floatUp {
+  from { opacity: 0; transform: translateY(40px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes rotateIn {
+  from { opacity: 0; transform: rotate(-15deg) scale(0.7); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes progressFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes colorFlash {
+  0% { filter: saturate(1) brightness(1); }
+  50% { filter: saturate(0) brightness(0.7); }
+  100% { filter: saturate(1) brightness(1); }
+}
+
+@keyframes starBurst {
+  0% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+  100% { opacity: 1; transform: scale(1) rotate(360deg); }
+}
+
+/* ── Animation Utility Classes ──────────────────────────────────────────── */
+.anim-fade-in {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+.anim-fade-in-down {
+  animation: fadeInDown 0.6s ease-out forwards;
+}
+
+.anim-fade-in-scale {
+  animation: fadeInScale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anim-glow-pulse {
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+.anim-cta-pulse {
+  animation: ctaPulse 1.5s ease-in-out infinite;
+}
+
+.anim-slide-left {
+  animation: slideInLeft 0.6s ease-out forwards;
+}
+
+.anim-slide-right {
+  animation: slideInRight 0.6s ease-out forwards;
+}
+
+.anim-float-up {
+  animation: floatUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anim-rotate-in {
+  animation: rotateIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anim-star-burst {
+  animation: starBurst 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anim-color-flash {
+  animation: colorFlash 1.5s ease-in-out infinite;
+}
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-600 { animation-delay: 0.6s; }
+.delay-700 { animation-delay: 0.7s; }
+.delay-800 { animation-delay: 0.8s; }
+
+.opacity-0-start {
+  opacity: 0;
+}
+
+/* Typewriter effect */
+.typewriter-text {
+  overflow: hidden;
+  white-space: nowrap;
+  border-right: 3px solid oklch(0.80 0.18 85);
+  animation: typewriter 2s steps(40) forwards, blink 0.75s step-end infinite;
+}
+
+/* Shimmer text */
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    oklch(0.80 0.18 85) 0%,
+    oklch(0.96 0.05 85) 30%,
+    oklch(0.80 0.18 85) 60%,
+    oklch(0.65 0.22 255) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Noise texture overlay */
+.noise-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Scene transition */
+.scene-enter {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.scene-exit {
+  animation: fadeIn 0.3s ease-in reverse forwards;
+}
+
+/* Grid pattern background */
+.grid-bg {
+  background-image:
+    linear-gradient(oklch(0.65 0.22 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.65 0.22 255 / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
