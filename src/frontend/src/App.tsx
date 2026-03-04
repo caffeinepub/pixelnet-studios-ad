@@ -72,7 +72,7 @@ function Scene1BrandReveal({ visible }: { visible: boolean }) {
             style={{ animationDelay: "0.2s" }}
           >
             <img
-              src="/assets/generated/pixelnet-logo-transparent.dim_300x300.png"
+              src="/assets/uploads/PixelNet-Studio-logo-design-1.png"
               alt="PixelNet Studios Logo"
               className="anim-glow-pulse"
               style={{
@@ -800,7 +800,7 @@ function Scene7CTA({ visible }: { visible: boolean }) {
             style={{ animationDelay: "0.1s" }}
           >
             <img
-              src="/assets/generated/pixelnet-logo-transparent.dim_300x300.png"
+              src="/assets/uploads/PixelNet-Studio-logo-design-1.png"
               alt="PixelNet Studios"
               className="anim-glow-pulse"
               style={{
@@ -899,6 +899,23 @@ function Scene7CTA({ visible }: { visible: boolean }) {
             </button>
           </div>
 
+          {/* Hindi CTA Line */}
+          <div
+            className="opacity-0-start anim-fade-in"
+            style={{ animationDelay: "1.1s" }}
+          >
+            <p
+              className="font-body font-semibold text-center"
+              style={{
+                color: "oklch(0.80 0.18 85)",
+                fontSize: "clamp(0.9rem, 2.8vw, 1.2rem)",
+                textShadow: "0 0 12px oklch(0.80 0.18 85 / 0.4)",
+              }}
+            >
+              आज ही आएं और अपना काम करवाएं!
+            </p>
+          </div>
+
           {/* Tagline */}
           <div
             className="opacity-0-start anim-fade-in"
@@ -993,7 +1010,7 @@ export default function App() {
       <header className="w-full max-w-3xl mb-4 md:mb-6 flex items-center justify-between px-1">
         <div className="flex items-center gap-2 md:gap-3">
           <img
-            src="/assets/generated/pixelnet-logo-transparent.dim_300x300.png"
+            src="/assets/uploads/PixelNet-Studio-logo-design-1.png"
             alt="PixelNet Studios"
             style={{ width: 32, height: 32, objectFit: "contain" }}
           />
@@ -1051,7 +1068,7 @@ export default function App() {
             >
               <div className="flex flex-col items-center gap-4">
                 <img
-                  src="/assets/generated/pixelnet-logo-transparent.dim_300x300.png"
+                  src="/assets/uploads/PixelNet-Studio-logo-design-1.png"
                   alt="PixelNet Studios"
                   style={{
                     width: "min(80px, 20vw)",
